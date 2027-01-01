@@ -36,7 +36,7 @@ RMHook hooks into the reMarkable Desktop app's network layer to redirect API cal
 
 Run in a terminal:
 ```bash
-bash <(curl -sL https://raw.githubusercontent.com/NohamR/RMHook/refs/heads/main/scripts/auto-install.sh)
+bash <(curl -sL https://raw.githubusercontent.com/dharmapurikar/RMHook/refs/heads/main/scripts/auto-install.sh)
 ```
 
 ### Manual installation
@@ -72,20 +72,15 @@ The original Mac App Store version stores data in sandboxed locations:
 - Config: `~/Library/Preferences/rmfakecloud.config`
 - Documents: `~/Library/Application Support/remarkable`
 
-##### Migration options
+##### Migration
 
-**Option 1: Create a symbolic link** (recommended)
+Move the library out of the container so it becomes a real folder:
 ```bash
-ln -s ~/Library/Containers/com.remarkable.desktop/Data/Library/Application\ Support/remarkable \
-      ~/Library/Application\ Support/remarkable
+scripts/fix-data-dir.sh
 ```
-The symbolic link approach allows you to keep using the original App Store version alongside the patched version.
+This runs as part of `auto-install.sh`, and it is safe to re-run. It removes an old symlink if there is one, then moves the container's `remarkable` folder to `~/Library/Application Support/remarkable`.
 
-**Option 2: Move files**
-```bash
-mv ~/Library/Containers/com.remarkable.desktop/Data/Library/Application\ Support/remarkable \
-   ~/Library/Application\ Support/remarkable
-```
+> **Do not symlink into the container.** The re-signed app is no longer the App Store app that owns `~/Library/Containers/com.remarkable.desktop`, and macOS blocks it from reading there ("Operation not permitted"). The symptoms are an empty *My files*, and "Cannot access library directory" or "unable to sync". The app seems to work when launched from a terminal, because it then borrows the terminal's permissions, so always test by opening it normally.
 
 #### Step 4: Configure rmfakecloud server
 Quickly access the configuration file from the app's Help menu:
